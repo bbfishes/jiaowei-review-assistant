@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>交維計畫 AI 初審助理｜Claude 專案設定資料</title>
+  <meta name="description" content="用 Claude 專案協助審查道路交通維持計畫書，產出初審意見表 Word 初稿。">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">桃園市政府交通局．AI 工具應用</p>
+      <h1>交維計畫 AI 初審助理</h1>
+      <p class="lead">把廠商送審的交通維持計畫書 PDF 交給 Claude，依初審意見表 38 個審查項目、審查原則與 70 條歷年常見缺失進行初審，產出初審意見表 Word 初稿。使用既有 Claude 方案即可，不需寫程式。</p>
+      <ol class="steps">
+        <li><span>1</span>建立 Claude 專案，貼上<a href="#instructions">專案指示</a></li>
+        <li><span>2</span>上傳<a href="#downloads">知識檔案</a>（02～06）</li>
+        <li><span>3</span>每案開新對話、上傳 PDF，下載 Word</li>
+      </ol>
+    </div>
+  </header>
+
+  <nav class="topnav" aria-label="頁面導覽">
+    <div class="wrap">
+      <a href="#guide">使用說明</a>
+      <a href="#instructions">專案指示</a>
+      <a href="#items">審查項目</a>
+      <a href="#rules">審查原則</a>
+      <a href="#defects">常見缺失</a>
+      <a href="#drawing">佈設圖要點</a>
+      <a href="#downloads">下載</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section id="guide" class="card">
+      <h2>使用說明</h2>
+      <div class="md" data-src="00_使用說明.md" data-strip-title></div>
+    </section>
+
+    <section id="instructions" class="card">
+      <div class="section-head">
+        <h2>專案指示</h2>
+        <button class="btn primary" id="copy-instructions" type="button">複製專案指示</button>
+      </div>
+      <p class="hint">在 Claude 專案右側點「指示」，貼上下方全部內容後儲存。</p>
+      <pre class="instructions" id="instructions-text">載入中…</pre>
+    </section>
+
+    <section id="items" class="card">
+      <h2>審查項目（38 項）</h2>
+      <div class="md" data-src="02_審查項目.md" data-strip-title></div>
+    </section>
+
+    <section id="rules" class="card">
+      <h2>審查原則</h2>
+      <div class="md" data-src="03_審查原則.md" data-strip-title></div>
+    </section>
+
+    <section id="defects" class="card">
+      <h2>常見缺失清單</h2>
+      <div id="defects-intro" class="md-intro"></div>
+      <div class="filters">
+        <input id="defect-search" type="search" placeholder="搜尋關鍵字，例如：公車、義交、YouBike" aria-label="搜尋常見缺失">
+        <select id="defect-section" aria-label="依大項篩選"><option value="">全部大項</option></select>
+        <span id="defect-count" class="count"></span>
+      </div>
+      <div id="defect-list" class="defect-list"></div>
+    </section>
+
+    <section id="drawing" class="card">
+      <h2>佈設圖檢查要點</h2>
+      <div class="md" data-src="05_佈設圖檢查要點.md" data-strip-title></div>
+    </section>
+
+    <section id="downloads" class="card">
+      <h2>下載</h2>
+      <p class="hint">02～06 上傳到 Claude 專案的「專案知識」；01 的內容貼到「指示」欄位。</p>
+      <ul class="downloads">
+        <li><a download href="00_使用說明.md">00_使用說明.md</a><span>使用說明（不用上傳）</span></li>
+        <li><a download href="01_專案指示.md">01_專案指示.md</a><span>貼到專案「指示」</span></li>
+        <li><a download href="02_審查項目.md">02_審查項目.md</a><span>專案知識</span></li>
+        <li><a download href="03_審查原則.md">03_審查原則.md</a><span>專案知識</span></li>
+        <li><a download href="04_常見缺失清單.md">04_常見缺失清單.md</a><span>專案知識</span></li>
+        <li><a download href="05_佈設圖檢查要點.md">05_佈設圖檢查要點.md</a><span>專案知識</span></li>
+        <li><a download href="06_初審意見表範例_八德區龍南路.docx">06_初審意見表範例_八德區龍南路.docx</a><span>專案知識</span></li>
+      </ul>
+      <p><a class="btn" href="https://github.com/bbfishes/jiaowei-review-assistant/archive/refs/heads/main.zip">一次下載全部（ZIP）</a></p>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>AI 審查結果僅供初篩參考，最終仍以承辦人判斷為準。常見缺失清單整理自桃園市交通維持計畫歷年審查紀錄。</p>
+    <p><a href="https://github.com/bbfishes/jiaowei-review-assistant">GitHub 原始檔</a></p>
+  </footer>
+</body>
+</html>
