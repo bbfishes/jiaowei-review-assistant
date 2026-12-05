@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>交維計畫 AI 初審</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap">
+<style>
+/* VOICE: 公務工具，冷靜、可信、一步一步告訴承辦人現在做到哪裡。
+   IDEA: 承辦人桌上的「初審意見表」：上傳案件 → 審查進度 → 一張可下載的意見表。
+   PICTURE: 上方大面積的送件投遞區；結果是一張仿紙本、明體字的意見表預覽。
+   COLOUR and TYPE: 沿用交維知識網站的公務藍 #0b5cad，白底，琥珀色只用在警示；黑體介面，明體意見表。
+   LAYOUT: 單欄 960px，工具在第一屏，結果在下方，手機直排。 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f6fa,#0d1620);--card:light-dark(#fff,#15212d);--ink:light-dark(#18222d,#e4ebf2);
+  --muted:light-dark(#5b6876,#9badbf);--line:light-dark(#dbe2ea,#2a3846);--brand:light-dark(#0b5cad,#5aa2ec);
+  --brand-ink:light-dark(#fff,#08223d);--soft:light-dark(#e8f1fb,#16304b);--amber:light-dark(#9a6400,#f0b54a);
+  --amber-bg:light-dark(#fff6e0,#33270f);--red:light-dark(#b42318,#ff8a80);--red-bg:light-dark(#fdecea,#3a1714);
+  --green:light-dark(#1d7a46,#6fd39b);--paper:light-dark(#fffefb,#1b2733)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{background:var(--brand);color:var(--brand-ink);padding:clamp(28px,5vw,52px) 0 clamp(80px,9vw,110px)}
+header h1{margin:0 0 8px;font-size:clamp(30px,5vw,44px);line-height:1.1;text-wrap:balance}
+header p{margin:0;max-width:640px;opacity:.92}
+.desk{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:clamp(-84px,-8vw,-60px);padding:clamp(18px,3vw,32px);box-shadow:0 10px 30px rgb(10 40 80 / .08)}
+.drop{position:relative;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;border:2px dashed var(--line);border-radius:14px;padding:clamp(18px,3vw,30px);background:var(--soft);transition:border-color .15s,background .15s;cursor:pointer}
+.drop.over,.drop:hover{border-color:var(--brand)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.drop input:focus-visible+svg{outline:3px solid var(--brand);outline-offset:4px;border-radius:8px}
+.drop svg{width:clamp(72px,12vw,112px);height:auto}
+.drop strong{display:block;font-size:clamp(19px,2.6vw,24px);line-height:1.3}
+.drop span{color:var(--muted)}
+#fileinfo{margin-top:20px;display:grid;gap:10px}
+.fname{font-weight:700;overflow-wrap:anywhere}
+.meta,.plan{color:var(--muted);margin:0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+label.opt{display:flex;gap:8px;align-items:center;cursor:pointer}
+label.opt input{width:20px;height:20px}
+button{font:inherit;min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid var(--brand);background:var(--card);color:var(--brand);cursor:pointer}
+button.primary{background:var(--brand);color:var(--brand-ink);font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.notice{margin:16px 0 0;padding:10px 14px;border-radius:10px;background:var(--amber-bg);color:var(--amber)}
+.notice[data-kind=error]{background:var(--red-bg);color:var(--red)}
+.notice[data-kind=info]{background:var(--soft);color:var(--brand)}
+.steps{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:2px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.steps li::before{counter-increment:s;content:counter(s);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--line);color:var(--muted)}
+.steps li[data-status=run]::before{content:"";border:3px solid var(--soft);border-top-color:var(--brand);background:none;animation:spin 1s linear infinite}
+.steps li[data-status=done]::before{content:"✓";background:var(--green);color:#fff}
+.steps li[data-status=warn]::before{content:"!";background:var(--amber);color:#fff}
+.steps li[data-status=skip]::before{content:"–"}
+.steps .detail{color:var(--muted);font-size:14px;text-align:right}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.steps li[data-status=run]::before{animation:none;border-color:var(--brand)}}
+#runbar{margin-top:12px}
+#result{margin:28px 0}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.sum b{display:block;font-size:clamp(26px,4vw,34px);line-height:1.1}
+.sum span{color:var(--muted);font-size:14px}
+h2{font-size:22px;margin:0 0 6px;line-height:1.3}
+.kv{color:var(--muted);margin:0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+#save-msg{color:var(--muted);font-size:14px}
+.hl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:0 0 18px}
+.hl h3{margin:0 0 6px;font-size:17px}.hl ul{margin:0;padding-left:1.2em}
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:clamp(16px,4vw,44px);font-family:"Noto Serif TC","BiauKai","DFKai-SB",serif;box-shadow:0 2px 0 var(--line),0 12px 28px rgb(10 40 80 / .07)}
+.paper h3.t{text-align:center;font-size:clamp(19px,2.6vw,24px);margin:0 0 14px}
+.paper p{margin:0 0 6px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border:1px solid light-dark(#333,#7a8794);padding:6px 8px;vertical-align:top;text-align:left}
+thead th{background:light-dark(#e6e6e6,#26333f);text-align:center}
+tr.sec td{background:light-dark(#f2f2f2,#202c37);font-weight:700}
+td.mark{text-align:center;font-weight:700;width:5.5em;vertical-align:middle}
+td.mok{color:var(--green)}td.mpart{color:var(--amber)}td.mno{color:var(--red)}
+td.op{white-space:pre-line}
+.paper h4{margin:18px 0 6px;font-size:17px}
+.paper ol{margin:0;padding-left:1.6em}
+details{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+#detail{font-size:14px;margin-top:10px}
+.notes{color:var(--muted);font-size:15px;padding:8px 0 48px}
+.notes ul{padding-left:1.2em}
+.notes a{color:var(--brand)}
+@media(max-width:600px){
+  .drop{grid-template-columns:1fr;text-align:center;justify-items:center}
+  .sum{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps li{grid-template-columns:28px 1fr}.steps .detail{grid-column:2;text-align:left}
+  table{font-size:13px}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5.5em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--muted)}
+  .stack td:empty{display:none}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>交維計畫 AI 初審</h1>
+    <p>上傳廠商送審的交通維持計畫書 PDF，自動依 38 個審查項目、審查原則與歷年常見缺失逐段初審，產出初審意見表 Word 初稿。使用您的 Claude 方案額度，不產生 API 費用。</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="desk" aria-label="上傳與審查">
+    <div id="drop" class="drop">
+      <input id="file" type="file" accept="application/pdf,.pdf" aria-label="選擇交通維持計畫書 PDF">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="22" y="10" width="68" height="90" rx="6" fill="var(--card)" stroke="var(--brand)" stroke-width="3"/>
+        <path d="M34 30h44M34 42h44M34 54h30" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/>
+        <path d="M34 72h18l-6 14h-6z" fill="#f2a900"/><rect x="31" y="85" width="24" height="5" rx="2" fill="#f2a900"/>
+        <circle cx="86" cy="86" r="22" fill="var(--brand)"/>
+        <path d="M86 96V76m-9 9 9-9 9 9" stroke="var(--brand-ink)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <strong>把交維計畫書 PDF 拖曳到這裡</strong>
+        <span>或點這裡選擇檔案。PDF 在您的瀏覽器中讀取，文字只會送到您自己的 Claude 帳號。</span>
+      </div>
+    </div>
+
+    <div id="fileinfo" hidden>
+      <div class="fname" id="f-name"></div>
+      <p class="meta" id="f-meta"></p>
+      <p class="plan" id="f-plan"></p>
+      <div class="row">
+        <label class="opt" id="drawrow" hidden><input type="checkbox" id="drawopt" checked> 一併判讀交維佈設圖（圖面會送給 Claude）</label>
+      </div>
+      <div class="row"><button id="start" class="primary" type="button" disabled>開始初審</button></div>
+    </div>
+
+    <p id="notice" class="notice" hidden></p>
+
+    <ol id="steps" class="steps" hidden aria-live="polite">
+      <li data-step="read"><span>讀取 PDF 文字與頁碼</span><span class="detail"></span></li>
+      <li data-step="dates"><span>程式核算日期與星期</span><span class="detail"></span></li>
+      <li data-step="chunks"><span>Claude 逐段審查（完整性、合理性、常見缺失）</span><span class="detail"></span></li>
+      <li data-step="draw"><span>佈設圖判讀</span><span class="detail"></span></li>
+      <li data-step="synth"><span>彙整成初審意見表</span><span class="detail"></span></li>
+      <li data-step="word"><span>準備 Word 檔</span><span class="detail"></span></li>
+    </ol>
+    <div id="runbar" class="row" hidden><button id="stop" type="button">停止審查</button><span class="meta">審查進行中，請勿關閉頁面。</span></div>
+  </section>
+
+  <section id="result" hidden aria-label="審查結果">
+    <h2 id="r-project"></h2>
+    <p class="kv">文件類型：<span id="r-type"></span></p>
+    <div class="sum">
+      <div><b id="c-ok">0</b><span>ˇ 已提供</span></div>
+      <div><b id="c-part">0</b><span>△ 內容不足</span></div>
+      <div><b id="c-no">0</b><span>✗ 未提供</span></div>
+      <div><b id="c-op">0</b><span>AI 意見條數</span></div>
+    </div>
+    <p id="r-warn" class="notice" hidden></p>
+    <div class="actions">
+      <button id="save" class="primary" type="button">下載 Word 初審意見表</button>
+      <button id="copy" type="button">複製意見文字</button>
+      <button id="again" type="button">審查另一份</button>
+      <span id="save-msg"></span>
+    </div>
+    <div class="hl"><h3>最需要注意</h3><ul id="hl"></ul></div>
+
+    <article class="paper">
+      <h3 class="t">桃園市政府交通維持計畫初審意見表</h3>
+      <p id="p-project"></p>
+      <p style="font-size:14px">本表由 AI 初篩產生，請承辦人確認後使用。</p>
+      <div class="scroll">
+        <table id="form">
+          <thead><tr><th>審查重點</th><th>是否有提供資料</th><th>審查意見</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <h4>其他意見</h4>
+      <ol id="others"></ol>
+    </article>
+
+    <details>
+      <summary>AI 審查明細（<span id="d-count">0</span> 條，含頁碼與原文，供核對）</summary>
+      <table id="detail" class="stack">
+        <thead><tr><th>編號</th><th>項目</th><th>頁碼</th><th>原文引用</th><th>意見</th><th>信心度</th><th>來源</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </details>
+  </section>
+
+  <section class="notes">
+    <ul>
+      <li>審查依據：<span id="kb-count">審查項目</span>、審查原則、70 條歷年常見缺失、佈設圖檢查要點（與 <a href="https://bbfishes.github.io/jiaowei-review-assistant/">交維初審知識網站</a> 相同）。</li>
+      <li>日期與星期由程式核算，不靠 AI 判斷；佈設圖意見一律標「需人工確認」。</li>
+      <li>一份近百頁的計畫書約需 4～10 分鐘，會用到您 Claude 方案的額度；額度用完時請稍後再試。</li>
+      <li>AI 審查結果僅供初篩參考，請對照附件「AI 審查明細」的頁碼與原文核對，最終以承辦人判斷為準。</li>
+    </ul>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
